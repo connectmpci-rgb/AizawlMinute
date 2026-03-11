@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aizawl Minute · like blinkit</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #f7f7fc;
+            color: #1e1e2f;
+        }
+
+        /* ========== MAIN STORE ========== */
+        .top-header {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 0.6rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #ff6f2f20;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            background: #ff6f2f;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            padding: 4px 8px;
+            border-radius: 12px 2px 12px 2px;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        .brand span {
+            color: #ff6f2f;
+        }
+
+        .delivery-chip {
+            background: #f2f2f6;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .cart-icon {
+            background: #1e1e2f;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            border: none;
+            position: relative;
+        }
+
+        .cart-count {
+            background: #ff6f2f;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 1rem auto;
+            padding: 0 1rem;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 1.5rem 0 1rem;
+        }
+        
+        .category-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            padding: 0.8rem 0.6rem 0.8rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f0f0f5;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Special Offer Label */
+        .offer-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ffd700;
+            color: black;
+            font-weight: bold;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .product-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .product-img:hover {
+            transform: scale(1.02);
+        }
+
+        .product-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.2rem;
+        }
+        
+        .product-title .mrp {
+            font-size: 0.65rem;
+            background: #fee3d5;
+            color: #b13e0b;
+            padding: 2px 6px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .product-desc {
+            font-size: 0.7rem;
+            color: #8e8e9f;
+            margin: 0.2rem 0 0.5rem;
+            line-height: 1.3;
+        }
+
+        .price-add {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 0.3rem;
+        }
+        
+        .price {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e1e2f;
+        }
+        .price::before {
+            content: '₹';
+            font-size: 0.8rem;
+        }
+
+        .add-btn {
+            background: #ff6f2f;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ========== IMAGE ZOOM MODAL ========== */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            display: flex;
+            width: 90%;
+            max-width: 1000px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .modal-image {
+            flex: 1;
+            padding: 20px;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image img {
+            max-width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+        }
+
+        .modal-comments {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+        }
+
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .comment-form {
+            margin-bottom: 20px;
+        }
+
+        .comment-form input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        .comment-form button {
+            background: #ff6f2f;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .comments-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .comment-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .comment-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: #ff6f2f;
+        }
+
+        .comment-text {
+            font-size: 0.9rem;
+            word-wrap: break-word;
+        }
+
+        .comment-emoji {
+            font-size: 1.1rem;
+            margin-right: 4px;
+        }
+
+        /* ========== CART SIDEBAR ========== */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-overlay.open {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 1.2rem;
+            border-bottom: 1px solid #f0f0f5;
+            background: #fff4ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .cart-item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 30px;
+            margin-bottom: 8px;
+        }
+
+        .cart-item-row img {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            object-fit: cover;
+        }
+
+        .cart-footer {
+            padding: 1.2rem;
+            border-top: 1px solid #f0f0f5;
+            background: white;
+        }
+
+        .charge-breakdown {
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .charge-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            color: #666;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 10px 0;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .checkout-btn {
+            background: #ff6f2f;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            z-index: 180;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .backdrop.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* ========== CHECKOUT MODAL ========== */
+        .checkout-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 1000;
+            width: 90%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .checkout-modal.show {
+            display: block;
+        }
+
+        .checkout-modal h2 {
+            margin-bottom: 1.5rem;
+            color: #ff6f2f;
+        }
+
+        .checkout-modal input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .phone-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .phone-section input {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .same-phone-btn {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .same-phone-btn.active {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .checkout-modal button[type="submit"] {
+            background: #ff6f2f;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #8e8e9f;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 600px) {
+            .top-header {
+                padding: 0.5rem 1rem;
+            }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .modal-content {
+                flex-direction: column;
+            }
+            .cart-overlay {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="logo-area">
+            <span class="logo-icon"><i class="fas fa-bolt"></i></span>
+            <div class="brand">Aizawl<span>minute</span></div>
+        </div>
+        <div class="delivery-chip">
+            <i class="fas fa-map-pin"></i> 8 min · Aizawl
+        </div>
+        <button class="cart-icon" id="openCartBtn">
+            <i class="fas fa-shopping-bag"></i> <span id="cartCount">0</span>
+        </button>
+    </header>
+
+    <div class="container">
+        <div class="category-header">
+            <h2>Quick Bites ⚡</h2>
+        </div>
+        
+        <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- Image Zoom Modal -->
+    <div class="image-modal" id="imageModal">
+        <div class="modal-content">
+            <div class="modal-image">
+                <img id="modalProductImage" src="" alt="">
+            </div>
+            <div class="modal-comments">
+                <div class="comments-header">
+                    <h3>Comments <span id="commentEmoji" style="font-size: 1.2rem;"></span></h3>
+                    <span class="close-modal" onclick="closeImageModal()">&times;</span>
+                </div>
+                <div class="comment-form">
+                    <input type="text" id="commentName" placeholder="Your Name" required>
+                    <input type="tel" id="commentPhone" placeholder="Phone Number" required>
+                    <textarea id="commentText" placeholder="Write your comment..." rows="2"></textarea>
+                    <div style="margin-bottom: 8px;">
+                        <span onclick="addEmojiToComment('😊')" style="font-size: 1.5rem; cursor: pointer;">😊</span>
+                        <span onclick="addEmojiToComment('👍')" style="font-size: 1.5rem; cursor: pointer;">👍</span>
+                        <span onclick="addEmojiToComment('❤️')" style="font-size: 1.5rem; cursor: pointer;">❤️</span>
+                        <span onclick="addEmojiToComment('🎉')" style="font-size: 1.5rem; cursor: pointer;">🎉</span>
+                        <span onclick="addEmojiToComment('🔥')" style="font-size: 1.5rem; cursor: pointer;">🔥</span>
+                    </div>
+                    <button onclick="submitComment()">Post Comment</button>
+                </div>
+                <div class="comments-list" id="commentsList">
+                    <!-- Comments will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartSidebar">
+        <div class="cart-header">
+            <h2><i class="fas fa-bolt"></i> Your Cart</h2>
+            <button class="close-cart" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItemsList"></div>
+        <div class="cart-footer">
+            <div class="charge-breakdown" id="chargeBreakdown"></div>
+            <div class="cart-total">
+                <span>Total</span> <span id="cartTotalPrice">₹0</span>
+            </div>
+            <button class="checkout-btn" onclick="showCheckoutForm()"><i class="fas fa-bolt"></i> Checkout</button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="checkout-modal" id="checkoutModal">
+        <h2>Delivery Details</h2>
+        <input type="text" id="customerName" placeholder="Full Name" required>
+        <input type="text" id="deliveryAddress" placeholder="Delivery Address" required>
+        <input type="text" id="landmark" placeholder="Landmark (optional)">
+        
+        <div class="phone-section">
+            <input type="tel" id="phoneNumber" placeholder="Phone Number" required>
+        </div>
+        
+        <div class="phone-section">
+            <input type="tel" id="whatsappNumber" placeholder="WhatsApp Number">
+            <button class="same-phone-btn" id="samePhoneBtn" onclick="toggleSamePhone()">Same as Phone</button>
+        </div>
+        
+        <input type="text" id="city" value="Aizawl" readonly style="background: #f0f0f0;">
+        
+        <button onclick="submitOrder()">Proceed to Payment</button>
+    </div>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="footer">
+        🚀 Delivering happiness in Aizawl since 2024
+    </div>
+
+    <script>
+        // ========== FIREBASE CONFIGURATION ==========
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2V1XQ8XQ8XQ8XQ8XQ8XQ8XQ8XQ8XQ8XQ", // Replace with your actual API key
+            authDomain: "record-9f332.firebaseapp.com",
+            databaseURL: "https://record-9f332-default-rtdb.firebaseio.com",
+            projectId: "record-9f332",
+            storageBucket: "record-9f332.firebasestorage.app",
+            messagingSenderId: "331061352653",
+            appId: "1:331061352653:web:310c274500a17e162f7184"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // ========== PRODUCTS DATA ==========
+        let products = [
+            {
+                id: 1,
+                name: "Tiffin",
+                description: "biryani, broccoli, Dania/coriander, Egg, Noodles",
+                price: 250,
+                mrp: 300,
+                offer: "", // Special offer text
+                image: "https://res.cloudinary.com/dpwfql8zg/image/upload/v1773222010/7_odazoy.jpg",
+                comments: []
+            },
+            {
+                id: 2,
+                name: "Appy Fizz Combo With Baskin Robbins Ice-cream",
+                description: "Fizz, Appy, Baskin Robbins ",
+                price: 230,
+                mrp: 500,
+                offer: "Minute Special",
+                image: "https://res.cloudinary.com/dpwfql8zg/image/upload/v1773222020/images_1_busvng.jpg",
+                comments: []
+            },
+            {
+                id: 3,
+                name: "Party Combo",
+                description: "Coca-Cola & Pringles Potato Chips",
+                price: 145,
+                mrp: 165,
+                offer: "New Arrival",
+                image: "https://res.cloudinary.com/dpwfql8zg/image/upload/v1773222015/8a0d88ce-a1f8-4a4c-8ae5-faad9232996f_lmnck7.webp",
+                comments: []
+            },
+            {
+                id: 4,
+                name: "Frooti",
+                description: "frooti, 600ml",
+                price: 50,
+                mrp: 550,
+                offer: "",
+                image: "https://res.cloudinary.com/dpwfql8zg/image/upload/v1773222003/6b4db5d3-3b7f-4fa8-87c6-1afd8719abfa_sfv4hs.webp",
+                comments: []
+            }
+        ];
+
+        let cart = [];
+        let currentProductId = null;
+        let samePhoneEnabled = false;
+
+        // ========== RENDER PRODUCTS ==========
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+            products.forEach(prod => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                // Add offer label if exists
+                const offerLabel = prod.offer ? `<div class="offer-label">${prod.offer}</div>` : '';
+                
+                card.innerHTML = `
+                    ${offerLabel}
+                    <img class="product-img" src="${prod.image}" alt="${prod.name}" 
+                         onclick="openImageModal(${prod.id})"
+                         onerror="this.src='https://via.placeholder.com/140?text=Image+Error'">
+                    <div class="product-title">
+                        ${prod.name}
+                        <span class="mrp">₹${prod.mrp}</span>
+                    </div>
+                    <div class="product-desc">${prod.description}</div>
+                    <div class="price-add">
+                        <span class="price">${prod.price}</span>
+                        <button class="add-btn" onclick="addToCart(${prod.id})">
+                            <i class="fas fa-bolt"></i> ADD
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ========== IMAGE MODAL FUNCTIONS ==========
+        window.openImageModal = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            currentProductId = productId;
+            document.getElementById('modalProductImage').src = product.image;
+            document.getElementById('imageModal').classList.add('show');
+            document.getElementById('backdrop').classList.add('show');
+            
+            // Load comments for this product
+            loadComments(productId);
+        };
+
+        window.closeImageModal = function() {
+            document.getElementById('imageModal').classList.remove('show');
+            document.getElementById('backdrop').classList.remove('show');
+            currentProductId = null;
+        };
+
+        window.addEmojiToComment = function(emoji) {
+            const commentText = document.getElementById('commentText');
+            commentText.value += emoji;
+        };
+
+        window.submitComment = function() {
+            const name = document.getElementById('commentName').value.trim();
+            const phone = document.getElementById('commentPhone').value.trim();
+            const comment = document.getElementById('commentText').value.trim();
+
+            if (!name || !phone || !comment) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            if (!currentProductId) return;
+
+            const commentData = {
+                name: name,
+                phone: phone,
+                comment: comment,
+                timestamp: new Date().toISOString()
+            };
+
+            // Save to Firebase
+            const commentsRef = database.ref('comments/' + currentProductId);
+            commentsRef.push(commentData);
+
+            // Clear form
+            document.getElementById('commentName').value = '';
+            document.getElementById('commentPhone').value = '';
+            document.getElementById('commentText').value = '';
+
+            // Reload comments
+            loadComments(currentProductId);
+        };
+
+        function loadComments(productId) {
+            const commentsRef = database.ref('comments/' + productId);
+            commentsRef.on('value', (snapshot) => {
+                const comments = snapshot.val();
+                const commentsList = document.getElementById('commentsList');
+                
+                if (!comments) {
+                    commentsList.innerHTML = '<p style="color: #999;">No comments yet. Be the first!</p>';
+                    return;
+                }
+
+                let html = '';
+                Object.values(comments).reverse().forEach(comment => {
+                    html += `
+                        <div class="comment-item">
+                            <div class="comment-name">${comment.name}</div>
+                            <div class="comment-text">${comment.comment}</div>
+                        </div>
+                    `;
+                });
+                commentsList.innerHTML = html;
+            });
+        }
+
+        // ========== CART FUNCTIONS ==========
+        window.addToCart = function(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: 1
+                });
+            }
+            updateCartUI();
+        };
+
+        window.removeFromCart = function(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        };
+
+        function calculateCharges() {
+            const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const subtotal = cart.reduce((acc, i) => acc + (i.price * i.quantity), 0);
+            
+            let deliveryCharge = 40;
+            let handlingCharge = 20;
+            let smallCartCharge = 15;
+            
+            // If more than 3 items, remove handling charge
+            if (totalItems > 3) {
+                handlingCharge = 0;
+            }
+            
+            // Small cart charge only for 1-2 items
+            if (totalItems > 2) {
+                smallCartCharge = 0;
+            }
+            
+            const totalCharges = deliveryCharge + handlingCharge + smallCartCharge;
+            const grandTotal = subtotal + totalCharges;
+            
+            return {
+                subtotal,
+                deliveryCharge,
+                handlingCharge,
+                smallCartCharge,
+                totalCharges,
+                grandTotal
+            };
+        }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+
+            // Render cart items
+            const cartList = document.getElementById('cartItemsList');
+            if (cart.length === 0) {
+                cartList.innerHTML = '<div style="text-align: center; color: #aaa; padding: 2rem;">Cart is empty</div>';
+            } else {
+                let html = '';
+                cart.forEach(item => {
+                    html += `
+                        <div class="cart-item-row">
+                            <img src="${item.image}" onerror="this.src='https://via.placeholder.com/40'">
+                            <div style="flex:1">
+                                <strong>${item.name}</strong> x${item.quantity}<br>
+                                ₹${item.price * item.quantity}
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" style="background:none; border:none; color:#ff4444; font-size:1.2rem;">✕</button>
+                        </div>
+                    `;
+                });
+                cartList.innerHTML = html;
+            }
+
+            // Update charges and total
+            const charges = calculateCharges();
+            
+            const chargeHTML = `
+                <div class="charge-item">
+                    <span>Subtotal:</span> <span>₹${charges.subtotal}</span>
+                </div>
+                <div class="charge-item">
+                    <span>Delivery Charge:</span> <span>₹${charges.deliveryCharge}</span>
+                </div>
+                <div class="charge-item">
+                    <span>Handling Charge:</span> <span>₹${charges.handlingCharge}</span>
+                </div>
+                <div class="charge-item">
+                    <span>Small Cart Charge:</span> <span>₹${charges.smallCartCharge}</span>
+                </div>
+            `;
+            
+            document.getElementById('chargeBreakdown').innerHTML = chargeHTML;
+            document.getElementById('cartTotalPrice').textContent = `₹${charges.grandTotal}`;
+        }
+
+        // ========== CHECKOUT FUNCTIONS ==========
+        window.showCheckoutForm = function() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            document.getElementById('checkoutModal').classList.add('show');
+            document.getElementById('backdrop').classList.add('show');
+        };
+
+        window.toggleSamePhone = function() {
+            samePhoneEnabled = !samePhoneEnabled;
+            const btn = document.getElementById('samePhoneBtn');
+            const phoneInput = document.getElementById('phoneNumber');
+            const whatsappInput = document.getElementById('whatsappNumber');
+            
+            if (samePhoneEnabled) {
+                btn.classList.add('active');
+                btn.textContent = '✓ Same';
+                whatsappInput.value = phoneInput.value;
+                whatsappInput.readOnly = true;
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = 'Same as Phone';
+                whatsappInput.readOnly = false;
+            }
+        };
+
+        window.submitOrder = function() {
+            const name = document.getElementById('customerName').value.trim();
+            const address = document.getElementById('deliveryAddress').value.trim();
+            const landmark = document.getElementById('landmark').value.trim();
+            const phone = document.getElementById('phoneNumber').value.trim();
+            const whatsapp = document.getElementById('whatsappNumber').value.trim() || phone;
+            const city = document.getElementById('city').value;
+
+            if (!name || !address || !phone) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            const charges = calculateCharges();
+            
+            const orderData = {
+                customer: {
+                    name: name,
+                    address: address,
+                    landmark: landmark,
+                    phone: phone,
+                    whatsapp: whatsapp,
+                    city: city
+                },
+                cart: cart.map(item => ({
+                    name: item.name,
+                    quantity: item.quantity,
+                    price: item.price,
+                    total: item.price * item.quantity
+                })),
+                charges: charges,
+                timestamp: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            // Save to Firebase
+            const ordersRef = database.ref('orders');
+            ordersRef.push(orderData);
+
+            // Show Razorpay payment (simulated for now)
+            alert('Order placed! Redirecting to payment...');
+            
+            // Close modal
+            document.getElementById('checkoutModal').classList.remove('show');
+            document.getElementById('backdrop').classList.remove('show');
+            
+            // Clear cart
+            cart = [];
+            updateCartUI();
+        };
+
+        // ========== EVENT LISTENERS ==========
+        document.getElementById('openCartBtn').addEventListener('click', () => {
+            document.getElementById('cartSidebar').classList.add('open');
+            document.getElementById('backdrop').classList.add('show');
+        });
+
+        document.getElementById('closeCartBtn').addEventListener('click', () => {
+            document.getElementById('cartSidebar').classList.remove('open');
+            document.getElementById('backdrop').classList.remove('show');
+        });
+
+        document.getElementById('backdrop').addEventListener('click', () => {
+            document.getElementById('cartSidebar').classList.remove('open');
+            document.getElementById('imageModal').classList.remove('show');
+            document.getElementById('checkoutModal').classList.remove('show');
+            document.getElementById('backdrop').classList.remove('show');
+        });
+
+        // Update phone number when same phone is enabled
+        document.getElementById('phoneNumber').addEventListener('input', function() {
+            if (samePhoneEnabled) {
+                document.getElementById('whatsappNumber').value = this.value;
+            }
+        });
+
+        // Initialize
+        renderProducts();
+        updateCartUI();
+    </script>
+</body>
+</html>
